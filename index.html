@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anime AI Studio</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,sans-serif;background:#0f0b1f;color:#fff;min-height:100vh;padding:20px}
+  h1{text-align:center;font-size:2rem;background:linear-gradient(90deg,#ff6ec7,#7c5cff);-webkit-background-clip:text;color:transparent;margin-top:10px}
+  p.sub{text-align:center;color:#b9b3d6;margin:8px 0 24px}
+  .box{max-width:600px;margin:auto;display:flex;flex-direction:column;gap:12px}
+  textarea,select,button{width:100%;padding:14px;border-radius:12px;border:none;font-size:1rem}
+  textarea{background:#1c1636;color:#fff;min-height:90px;resize:vertical}
+  select{background:#1c1636;color:#fff}
+  button{background:linear-gradient(90deg,#ff6ec7,#7c5cff);color:#fff;font-weight:700;cursor:pointer}
+  button:disabled{opacity:.6}
+  #status{text-align:center;color:#b9b3d6}
+  #result{max-width:600px;margin:20px auto}
+  #result img{width:100%;border-radius:16px}
+  #result a{display:block;text-align:center;margin-top:10px;color:#ff6ec7}
+  footer{text-align:center;color:#6f6a8f;margin-top:40px;font-size:.85rem}
+</style>
+</head>
+<body>
+  <h1>Anime AI Studio</h1>
+  <p class="sub">Free AI anime art for everyone</p>
+
+  <div class="box">
+    <textarea id="prompt" placeholder="Describe your anime character or scene... e.g. a girl with silver hair under cherry blossoms"></textarea>
+    <select id="style">
+      <option value="anime style, studio ghibli inspired, soft colors">Ghibli-inspired</option>
+      <option value="anime style, vibrant colors, detailed, manga illustration">Classic Manga</option>
+      <option value="cyberpunk anime style, neon lights, futuristic city">Cyberpunk</option>
+      <option value="chibi anime style, cute, pastel colors">Chibi</option>
+      <option value="dark fantasy anime style, dramatic lighting">Dark Fantasy</option>
+    </select>
+    <button id="go">Generate</button>
+    <div id="status"></div>
+  </div>
+
+  <div id="result"></div>
+  <footer>Made with AI · Free to use</footer>
+
+<script>
+  const go = document.getElementById('go');
+  const statusEl = document.getElementById('status');
+  const result = document.getElementById('result');
+
+  go.addEventListener('click', () => {
+    const p = document.getElementById('prompt').value.trim();
+    if (!p) { statusEl.textContent = 'Please type a description first.'; return; }
+    const style = document.getElementById('style').value;
+    const seed = Math.floor(Math.random() * 1e9);
+    const full = encodeURIComponent(p + ', ' + style);
+    const url = 'https://image.pollinations.ai/prompt/' + full +
+                '?width=768&height=768&nologo=true&seed=' + seed;
+
+    go.disabled = true;
+    statusEl.textContent = 'Creating your art... this can take 10-20 seconds ✨';
+    result.innerHTML = '';
+
+    const img = new Image();
+    img.onload = () => {
+      result.appendChild(img);
+      const dl = document.createElement('a');
+      dl.href = url; dl.target = '_blank'; dl.textContent = 'Open full image / download';
+      result.appendChild(dl);
+      statusEl.textContent = '';
+      go.disabled = false;
+    };
+    img.onerror = () => {
+      statusEl.textContent = 'Something went wrong. Please try again in a moment.';
+      go.disabled = false;
+    };
+    img.src = url;
+  });
+</script>
+</body>
+</html>
